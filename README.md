@@ -84,7 +84,9 @@ Scenario: you have NZ$100,000 to convert to AUD within the next 12 months.
 
 **Monte Carlo: what if I wait?**
 
-MONTE-CARLO-CHART-HERE
+fx_and_rate_gap.png
+[Monte Carlo fan chart]
+
 
 10,000 simulated years built from real daily moves (a bootstrap), starting from today's rate of 0.8138:
 
