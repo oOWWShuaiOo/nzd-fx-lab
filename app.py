@@ -1,5 +1,6 @@
 import numpy as np
 import pandas as pd
+import statsmodels.api as sm
 import streamlit as st
 
 st.set_page_config(page_title="NZD FX Lab", layout="wide")
@@ -8,6 +9,25 @@ st.set_page_config(page_title="NZD FX Lab", layout="wide")
 @st.cache_data
 def load_daily():
     return pd.read_csv("data/processed/master.csv", parse_dates=["date"])
+
+
+@st.cache_data
+def load_monthly():
+    return pd.read_csv("data/processed/monthly.csv", parse_dates=["month"])
+
+
+@st.cache_data
+def drivers_regression(pair):
+    m = load_monthly()
+    chg = pd.DataFrame({"y": m[pair].pct_change() * 100})
+    chg["rate"] = m["rate_gap"].diff() if pair == "NZD/AUD" else m["ocr"].diff()
+    chg["dairy"] = m["dairy"].pct_change() * 100
+    chg["iron"] = m["iron_ore"].pct_change() * 100
+    chg = chg.dropna()
+
+    X = sm.add_constant(chg[["rate", "dairy", "iron"]])
+    model = sm.OLS(chg["y"], X).fit(cov_type="HAC", cov_kwds={"maxlags": 4})
+    return model.params, model.pvalues, model.rsquared, int(model.nobs)
 
 
 # ---------- Conversion strategies (AUD you get per NZ$1) ----------
@@ -80,7 +100,7 @@ df = load_daily()
 st.title("NZD FX Lab")
 st.write("What moves the Kiwi dollar, and when should you convert it?")
 
-tab1, tab2 = st.tabs(["Explore the rates", "Conversion calculator"])
+tab1, tab2, tab3 = st.tabs(["Explore the rates", "Conversion calculator", "What moves NZD?"])
 
 with tab1:
     latest = df.iloc[-1]
@@ -126,4 +146,46 @@ with tab2:
     st.image("figures/monte_carlo_fan.png")
 
     st.info("Takeaway: all the strategies end up about the same on average. What changes is the risk. Converting monthly roughly halves the range between a bad and a good year compared with waiting.")
-    
+
+    with st.expander("Is there a better day, month or time to convert?"):
+        st.markdown(
+            "- **Day of the week:** no. The gap between the best and worst day is worth about A$14 on NZ$100,000 (p = 0.86).\n"
+            "- **Month of the year:** no reliable pattern (p = 0.38).\n"
+            "- **Around rate decisions:** the direction isn't predictable, but NZD/AUD swings about 75% more than normal "
+            "around RBNZ decisions. If you want a predictable rate, convert before the announcement."
+        )
+
+with tab3:
+    st.subheader("What drives the Kiwi dollar?")
+    pair = st.radio("Currency pair", ["NZD/AUD", "NZD/SGD"], horizontal=True)
+
+    params, pvals, r2, n = drivers_regression(pair)
+    rate_label = "NZ minus Australia cash rate +0.25 pts" if pair == "NZD/AUD" else "NZ cash rate (OCR) +0.25 pts"
+    scale = {"rate": 0.25, "dairy": 10, "iron": 10}
+    table = pd.DataFrame({
+        "Driver": [rate_label, "Dairy prices +10%", "Iron ore prices +10%"],
+        f"Effect on {pair}": [f"{params[k] * scale[k]:+.2f}%" for k in scale],
+        "p-value": ["< 0.001" if pvals[k] < 0.001 else f"{pvals[k]:.3f}" for k in scale],
+        "Real effect? (p < 0.05)": ["Yes" if pvals[k] < 0.05 else "No" for k in scale],
+    }).set_index("Driver")
+    st.table(table)
+    st.caption(f"Regression of monthly % changes ({n} months, robust Newey-West standard errors). "
+               f"Together the drivers explain {r2:.0%} of monthly moves in {pair}.")
+
+    st.markdown(
+        "- **Iron ore** is Australia's biggest export. When it rises, AUD strengthens, so NZD/AUD falls. It has no real effect on NZD/SGD.\n"
+        "- **Dairy** is NZ's biggest export. When it rises, NZD strengthens, and the effect is about 3 times stronger against SGD.\n"
+        "- **Interest rates** point the expected way but are borderline month to month, probably because markets price in rate changes early."
+    )
+
+    st.markdown("#### See it over time")
+    names = {
+        "Iron ore price (US$ per tonne)": "iron_ore",
+        "Dairy price index": "dairy",
+        "NZ minus Australia cash rate (pts)": "rate_gap",
+    }
+    choice = st.selectbox("Compare with", list(names))
+    m = load_monthly().rename(columns={names[choice]: choice})
+    st.line_chart(m, x="month", y=pair, height=250)
+    st.line_chart(m, x="month", y=choice, height=250)
+
