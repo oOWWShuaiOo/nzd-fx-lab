@@ -1,10 +1,8 @@
-
-A small project to help determine what moves NZD and what are the best times or methods for conversion to maximise value.
 # NZD FX Lab: what moves the Kiwi dollar, and when should you convert it?
 
-For purposes of converting NZD to AUD and SGD for purposes of oversies long term studies.
+A small project to work out what moves the NZD, and the best time and way to convert it to get the most value.
 
-This project asks two questions:
+I'm studying overseas long term, so I regularly convert NZD to AUD, and I've also converted NZD to SGD. This project asks two questions:
 1. What drives NZD/AUD and NZD/SGD?
 2. Is there a "best time" to convert?
 
@@ -21,7 +19,6 @@ This project asks two questions:
 | RBNZ table B1 | Daily NZD exchange rates, 2005 to now | `data/raw/b1_*.xlsx` |
 | RBNZ OCR announcements | Every NZ cash rate decision since 2004 | `data/raw/ocr_decisions.csv` |
 | RBA cash rate target | Every Australian cash rate decision since 2003 | `data/raw/rba_decisions.csv` |
-
 | FAO Food Price Index | Monthly world dairy price index | `data/raw/fao_food_prices.csv` |
 | World Bank Pink Sheet | Monthly iron ore price (US$ per tonne) | `data/raw/wb_commodities_monthly.xlsx` |
 
@@ -36,15 +33,13 @@ python src/build_monthly.py
 ```
 Then open the notebooks in order: `01_explore` (charts), `02_drivers` (regressions), `03_backtest` (conversion strategies), `04_timing` (day, month and rate decisions), `05_monte_carlo` (simulation).
 
-python src/build_monthly.py
-
 ## Early findings
 From the chart we can see three main moves:
-1. 2008, the global financial crisis. NZD/SGD crashes from about 1.2o to about 0.77. This shows the in a crisis, investors dump the riskier currencies such as NZD and buys safer ones such as the SGD. The RBNZ also cut rates harder than the RBA, so the gap turned negative.
-2. March 2011, the low point. This is likely caused by the Christchurch earthquakes, which was followed with a emergency rate cut, with Australia's rates much higher during its mining boom.
-3. April 2015, near parity. NZ rates were well above Australias and the iron ore price had collapsed. This hurt the AUD significantly becuase Australian exports depend so much on it. 
+1. **2008, the global financial crisis.** NZD/SGD crashed from about 1.20 to about 0.77. In a crisis, investors dump riskier currencies such as the NZD and buy safer ones such as the SGD. The RBNZ also cut rates harder than the RBA, so the rate gap turned negative.
+2. **March 2011, the low point.** NZD/AUD hit its lowest level (0.7266), most likely because of the Christchurch earthquakes, which were followed by an emergency rate cut, while Australia's rates were much higher during its mining boom.
+3. **April 2015, near parity.** NZD/AUD reached 0.994. NZ rates were well above Australia's, and the iron ore price had collapsed. This hurt the AUD a lot, because Australia's exports depend so much on iron ore.
 
-Something else to note is the NZD to SGD is at the lowest its been in 21 years at 0.70. This means its currently the worst time to convert the currency.
+Something else to note: NZD/SGD is now at its lowest level since 2005, at about 0.70. So converting NZD to SGD gets you less now than at any point in the last 20 years. But as Part 2 below shows, that doesn't mean waiting will reliably get you a better rate.
 
 ## What moves NZD/AUD?
 I regressed the monthly % change in NZD/AUD on monthly changes in the NZ–Australia rate gap, dairy prices and iron ore prices (262 months, 2005–2026, robust Newey-West standard errors). I used changes rather than levels to avoid a spurious regression.
@@ -60,6 +55,7 @@ I regressed the monthly % change in NZD/AUD on monthly changes in the NZ–Austr
 - **The rate gap points the right way but is borderline month to month**, likely because markets price in rate changes before they happen.
 - Together these explain about 8% of monthly moves. The rest comes from global market mood, the US dollar and news.
 - **Stable over time:** all three effects have the same direction and similar sizes before and after 2015.
+
 **NZD/SGD comparison:** iron ore has no real effect on NZD/SGD (p = 0.32), which supports the idea that it only moves NZD/AUD through AUD. Dairy's effect is about 3 times stronger against SGD (a 10% rise goes with NZD/SGD about 1.7% higher), because SGD isn't a commodity currency.
 
 ## When should you convert?
@@ -84,7 +80,7 @@ Scenario: you have NZ$100,000 to convert to AUD within the next 12 months.
 
 **Monte Carlo: what if I wait?**
 
-![Monte Carlo fan chart] (figures/monte_carlo_fan.png)
+![Monte Carlo fan chart](figures/monte_carlo_fan.png)
 
 10,000 simulated years built from real daily moves (a bootstrap), starting from today's rate of 0.8138:
 
@@ -102,6 +98,3 @@ Same average, different risk: converting monthly roughly halves the range of wai
 - Streamlit app: pick an amount and a strategy, and see the range of outcomes
 - 2-page write-up
 - Add fees and interest on unconverted NZD to the backtest
-
-
-
