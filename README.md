@@ -1,5 +1,7 @@
 # NZD FX Lab: what moves the Kiwi dollar, and when should you convert it?
 
+**Try the app:** https://nzd-fx-lab.streamlit.app/
+
 A small project to work out what moves the NZD, and the best time and way to convert it to get the most value.
 
 I'm studying overseas long term, so I regularly convert NZD to AUD, and I've also converted NZD to SGD. This project asks two questions:
