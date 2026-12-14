@@ -8,6 +8,11 @@ This project asks two questions:
 1. What drives NZD/AUD and NZD/SGD?
 2. Is there a "best time" to convert?
 
+**Main findings**
+- Iron ore (Australia's biggest export) is the strongest driver of NZD/AUD: when it rises, NZD/AUD falls. Dairy (NZ's biggest export) pushes NZD up.
+- No timing trick reliably gets you a better rate: not the day of the week, the month, or waiting for a target rate.
+- How you convert changes the risk, not the average. Converting monthly roughly halves the range of outcomes compared with waiting a year.
+
 ![NZD chart](figures/fx_and_rate_gap.png)
 
 ## Data
@@ -29,7 +34,7 @@ python src/load_fx.py
 python src/load_rates.py
 python src/build_monthly.py
 ```
-Then open `notebooks/01_explore.ipynb` (charts) and `notebooks/02_drivers.ipynb` (regression).
+Then open the notebooks in order: `01_explore` (charts), `02_drivers` (regressions), `03_backtest` (conversion strategies), `04_timing` (day, month and rate decisions), `05_monte_carlo` (simulation).
 
 python src/build_monthly.py
 
@@ -55,12 +60,48 @@ I regressed the monthly % change in NZD/AUD on monthly changes in the NZ–Austr
 - **The rate gap points the right way but is borderline month to month**, likely because markets price in rate changes before they happen.
 - Together these explain about 8% of monthly moves. The rest comes from global market mood, the US dollar and news.
 - **Stable over time:** all three effects have the same direction and similar sizes before and after 2015.
+**NZD/SGD comparison:** iron ore has no real effect on NZD/SGD (p = 0.32), which supports the idea that it only moves NZD/AUD through AUD. Dairy's effect is about 3 times stronger against SGD (a 10% rise goes with NZD/SGD about 1.7% higher), because SGD isn't a commodity currency.
+
+## When should you convert?
+Scenario: you have NZ$100,000 to convert to AUD within the next 12 months.
+
+**Backtest (248 rolling 12-month periods, 2005–2026)**
+
+| Strategy | Average AUD | Worst | Best | Beats all at once |
+|---|---|---|---|---|
+| All at once | 88,612 | 73,540 | 98,130 | – |
+| Monthly | 88,428 | 76,585 | 94,995 | 46% |
+| Above 3-month average | 88,414 | 76,666 | 95,130 | 48% |
+| Target +2% | 89,205 | 75,170 | 99,300 | 78% |
+
+- All four averages are within 1% of each other. Converting monthly narrows the range rather than raising the average.
+- A +2% target wins 78% of the time, but it wins small (about A$2,000) and loses big (about A$4,400 on average, and A$11,690 at worst in 2007–08).
+
+**Timing patterns**
+- Day of the week: no difference (about A$14 on NZ$100k, p = 0.86).
+- Month of the year: no reliable pattern (p = 0.38).
+- Rate decisions: the direction afterwards isn't predictable, but NZD/AUD swings about 75% more than normal around RBNZ decisions (p < 0.001). Holding NZD through an RBNZ decision is a bigger gamble.
+
+**Monte Carlo: what if I wait?**
+
+MONTE-CARLO-CHART-HERE
+
+10,000 simulated years built from real daily moves (a bootstrap), starting from today's rate of 0.8138:
+
+| AUD for NZ$100k | Convert today | Monthly | Wait 12 months |
+|---|---|---|---|
+| Bad year (5th percentile) | 81,380 | 76,424 | 72,329 |
+| Middle | 81,380 | 81,301 | 81,084 |
+| Good year (95th percentile) | 81,380 | 86,462 | 90,690 |
+
+Same average, different risk: converting monthly roughly halves the range of waiting a year. A block bootstrap (re-using whole months of history) gives almost the same results.
+
+**Caveats:** the backtest periods overlap (so it's really about 21 independent years), and I ignored fees and the interest earned on NZD while waiting.
 
 ## Next steps
-- Check whether the same drivers explain NZD/SGD
-- Backtest conversion strategies: all at once, monthly, wait until above the 3-month average, target rate
-- Monte Carlo simulation of future NZD/AUD paths to show the range and risk of waiting vs converting now
-- Streamlit app to explore it all
+- Streamlit app: pick an amount and a strategy, and see the range of outcomes
+- 2-page write-up
+- Add fees and interest on unconverted NZD to the backtest
 
 
 
