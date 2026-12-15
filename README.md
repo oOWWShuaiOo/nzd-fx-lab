@@ -2,6 +2,8 @@
 
 **Try the app:** https://nzd-fx-lab.streamlit.app/
 
+**Read the write-up:** [2-page PDF](docs/nzd-fx-lab-writeup.pdf)
+
 A small project to work out what moves the NZD, and the best time and way to convert it to get the most value.
 
 I'm studying overseas long term, so I regularly convert NZD to AUD, and I've also converted NZD to SGD. This project asks two questions:
