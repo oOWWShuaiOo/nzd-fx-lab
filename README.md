@@ -14,6 +14,7 @@ I'm studying overseas long term, so I regularly convert NZD to AUD, and I've als
 - Iron ore (Australia's biggest export) is the strongest driver of NZD/AUD: when it rises, NZD/AUD falls. Dairy (NZ's biggest export) pushes NZD up.
 - No timing trick reliably gets you a better rate: not the day of the week, the month, or waiting for a target rate.
 - How you convert changes the risk, not the average. Converting monthly roughly halves the range of outcomes compared with waiting a year.
+- Where you convert matters more than when. Bank fees cost about A$2,200 to A$2,400 a year on NZ$100,000, compared with about A$450 with a money app. That's bigger than the gap between any two strategies.
 
 ![NZD chart](figures/fx_and_rate_gap.png)
 
@@ -25,6 +26,7 @@ I'm studying overseas long term, so I regularly convert NZD to AUD, and I've als
 | RBA cash rate target | Every Australian cash rate decision since 2003 | `data/raw/rba_decisions.csv` |
 | FAO Food Price Index | Monthly world dairy price index | `data/raw/fao_food_prices.csv` |
 | World Bank Pink Sheet | Monthly iron ore price (US$ per tonne) | `data/raw/wb_commodities_monthly.xlsx` |
+| RBA table F1 | Daily cash rate target since 2011, used to check my RBA table | `data/raw/rba_f1_daily.xlsx` |
 
 ## How to run
 ```
@@ -35,7 +37,9 @@ python src/load_fx.py
 python src/load_rates.py
 python src/build_monthly.py
 ```
-Then open the notebooks in order: `01_explore` (charts), `02_drivers` (regressions), `03_backtest` (conversion strategies), `04_timing` (day, month and rate decisions), `05_monte_carlo` (simulation).
+Then open the notebooks in order: `00_data_checks` (checks my RBA table), `01_explore` (charts), `02_drivers` (regressions), `03_backtest` (conversion strategies), `04_timing` (day, month and rate decisions), `05_monte_carlo` (simulation), `06_costs` (fees, interest and other targets).
+
+To run the app on your own computer: `streamlit run app.py`
 
 ## Early findings
 From the chart we can see three main moves:
@@ -77,6 +81,21 @@ Scenario: you have NZ$100,000 to convert to AUD within the next 12 months.
 - All four averages are within 1% of each other. Converting monthly narrows the range rather than raising the average.
 - A +2% target wins 78% of the time, but it wins small (about A$2,000) and loses big (about A$4,400 on average, and A$11,690 at worst in 2007–08).
 
+**Adding fees and interest**
+
+The table above assumes converting is free and money earns nothing while it waits. So I re-ran it with a money app's fees (about 0.5% + NZ$2 per transfer) and interest (NZD earns the OCR until it's converted, and AUD earns the RBA cash rate after that):
+
+| Strategy | Average AUD | Worst | Best | Beats all at once |
+|---|---|---|---|---|
+| All at once | 90,871 | 76,479 | 100,177 | – |
+| Monthly | 90,771 | 79,089 | 96,683 | 48% |
+| Above 3-month average | 90,759 | 79,184 | 96,787 | 50% |
+| Target +2% | 91,560 | 77,537 | 100,944 | 80% |
+
+- The order doesn't change. Interest adds about A$2,700 to every strategy but moves the gaps by only about A$100.
+- **Where you convert matters more than when.** With bank fees (about 2.5% + NZ$15 per transfer), every strategy loses A$2,200 to A$2,400 a year, compared with about A$450 with an app.
+- **Other targets:** +1%, +3% and +5% also gain a little on average (A$368 to A$738), so +2% wasn't a lucky pick. But they all share the same worst case (−A$11,957). If exchange rates moved completely at random, a target rule shouldn't win on average, so the small gain may not last.
+
 **Timing patterns**
 - Day of the week: no difference (about A$14 on NZ$100k, p = 0.86).
 - Month of the year: no reliable pattern (p = 0.38).
@@ -96,9 +115,8 @@ Scenario: you have NZ$100,000 to convert to AUD within the next 12 months.
 
 Same average, different risk: converting monthly roughly halves the range of waiting a year. A block bootstrap (re-using whole months of history) gives almost the same results.
 
-**Caveats:** the backtest periods overlap (so it's really about 21 independent years), and I ignored fees and the interest earned on NZD while waiting.
+**Caveats:** the backtest periods overlap (so it's really about 21 independent years). The fees are rough guesses, and interest uses the cash rates, which are a bit higher than what savings accounts pay. I typed the rate decisions in by hand. My RBA table matches the RBA's own daily file on every one of 3,958 days since 2011, but the OCR table isn't checked yet.
 
 ## Next steps
-- Streamlit app: pick an amount and a strategy, and see the range of outcomes
-- 2-page write-up
-- Add fees and interest on unconverted NZD to the backtest
+- Check my OCR table against the RBNZ's daily OCR file
+- Run the conversion backtest for NZD/SGD too
